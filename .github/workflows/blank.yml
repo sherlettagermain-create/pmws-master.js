@@ -1,0 +1,49 @@
+<!-- ============================================================
+   PMWS VENDOR PORTAL LOGIN ENGINE
+   ============================================================ -->
+
+<script>
+/* ============================================================
+   CONFIG — VENDOR PORTAL
+   ============================================================ */
+
+const VENDOR_PORTAL_API = "/api/vendor/login";
+
+/* ============================================================
+   VENDOR LOGIN FUNCTION
+   ============================================================ */
+
+async function pmwsVendorLogin(email, password) {
+  try {
+    const res = await fetch(VENDOR_PORTAL_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+      window.location.href = data.redirect;
+    } else {
+      alert("Login failed. Check your credentials.");
+    }
+  } catch (e) {
+    console.error("Vendor login failed:", e);
+  }
+}
+
+/* ============================================================
+   LISTEN FOR LOGIN FORM SUBMISSION
+   ============================================================ */
+
+window.addEventListener("message", function (event) {
+  try {
+    const payload = JSON.parse(event.data);
+
+    if (payload.event === "vendor-login") {
+      pmwsVendorLogin(payload.email, payload.password);
+    }
+  } catch (e) {}
+});
+</script>
